@@ -1,0 +1,38 @@
+@startuml
+left to right direction
+
+actor Utilisateur as User
+participant "API Gateway" as Gateway
+participant "Weather Service" as Weather
+participant "OpenWeatherMap" as API
+participant "Alert Service" as Alert
+participant "History Service" as History
+
+== Consultation Météo ==
+
+User -> Gateway: GET /api/weather/Casablanca
+Gateway -> Weather: GET /weather/Casablanca
+Weather -> API: Récupère données
+API --> Weather: Retourne données
+Weather --> Gateway: WeatherData
+Gateway --> User: Affiche données
+
+== Consultation Alertes ==
+
+User -> Gateway: GET /api/alerts/Casablanca
+Gateway -> Alert: GET /alerts/Casablanca
+Alert -> Weather: GET /weather/Casablanca
+Weather --> Alert: WeatherData
+Alert -> Alert: Génère alertes
+Alert --> Gateway: List<Alert>
+Gateway --> User: Affiche alertes
+
+== Consultation Historique ==
+
+User -> Gateway: GET /api/history/Casablanca
+Gateway -> History: GET /history/Casablanca
+History -> History: Requête SQLite
+History --> Gateway: List<WeatherHistory>
+Gateway --> User: Affiche historique
+
+@enduml

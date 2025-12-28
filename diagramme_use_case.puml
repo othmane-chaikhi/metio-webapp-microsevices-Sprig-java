@@ -1,0 +1,32 @@
+@startuml
+left to right direction
+
+actor "Utilisateur" as User
+
+rectangle "Plateforme Météo" {
+
+  usecase "Consulter les villes" as UC1
+  usecase "Ajouter une ville" as UC2
+  usecase "Supprimer une ville" as UC3
+  
+  usecase "Consulter données météo" as UC4
+  usecase "Consulter prévisions 8 jours" as UC5
+  usecase "Consulter les alertes" as UC6
+  usecase "Consulter l'historique" as UC7
+  
+  usecase "Actualiser les données" as UC8
+  usecase "Naviguer entre sections" as UC9
+
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+User --> UC8
+User --> UC9
+
+@enduml

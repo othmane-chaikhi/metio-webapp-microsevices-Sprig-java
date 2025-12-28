@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Météo Dashboard - Plateforme Microservices</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/custom.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-white shadow-lg z-30 transform transition-transform duration-300 ease-in-out">
+        <div class="p-6">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-cloud-sun text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">Météo</h1>
+                    <p class="text-xs text-gray-500">Dashboard</p>
+                </div>
+            </div>
+            
+            <nav class="space-y-2">
+                <a href="#cities" onclick="showSection('cities'); return false;" 
+                   class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition active">
+                    <i class="fas fa-city w-5"></i>
+                    <span>Villes</span>
+                </a>
+                <a href="#weather" onclick="showSection('weather'); return false;" 
+                   class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+                    <i class="fas fa-cloud-sun w-5"></i>
+                    <span>Météo</span>
+                </a>
+                <a href="#forecast" onclick="showSection('forecast'); return false;" 
+                   class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span>Prévisions</span>
+                </a>
+                <a href="#alerts" onclick="showSection('alerts'); return false;" 
+                   class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+                    <i class="fas fa-exclamation-triangle w-5"></i>
+                    <span>Alertes</span>
+                </a>
+                <a href="#history" onclick="showSection('history'); return false;" 
+                   class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+                    <i class="fas fa-history w-5"></i>
+                    <span>Historique</span>
+                </a>
+            </nav>
+        </div>
+        
+        <div class="absolute bottom-6 left-6 right-6">
+            <div class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-4 border border-blue-100">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span class="text-xs font-semibold text-gray-700">Système actif</span>
+                </div>
+                <p class="text-xs text-gray-500">Actualisation: 30s</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="ml-64">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-20">
+            <div class="px-8 py-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800" id="pageTitle">Villes</h2>
+                    <p class="text-sm text-gray-500" id="pageSubtitle">Gérez vos villes marocaines</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="refreshAll()" 
+                            class="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition shadow-md hover:shadow-lg">
+                        <i class="fas fa-sync-alt" id="refreshIcon"></i>
+                        <span>Actualiser</span>
+                    </button>
+                    <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-gray-600"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Sections -->
+        <main class="p-8">
+            <!-- Cities Section -->
+            <section id="cities-section" class="section-content">
+                <div class="mb-6 flex justify-between items-center">
+                    <h3 class="text-xl font-semibold text-gray-800">Liste des Villes</h3>
+                    <button onclick="openAddCityModal()" 
+                            class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-lg hover:from-blue-600 hover:to-cyan-600 transition shadow-md hover:shadow-lg transform hover:scale-105">
+                        <i class="fas fa-plus"></i>
+                        <span>Ajouter une ville</span>
+                    </button>
+                </div>
+                
+                <div id="citiesLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+                    <p class="mt-4 text-gray-500">Chargement des villes...</p>
+                </div>
+                
+                <div id="citiesContainer" class="hidden">
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Ville</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Pays</th>
+                                    <th class="px-6 py-4 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="citiesTableBody" class="divide-y divide-gray-200">
+                                <!-- Cities will be rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Weather Section -->
+            <section id="weather-section" class="section-content hidden">
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Vue d'ensemble Météo</h3>
+                    <p class="text-sm text-gray-500 mt-1">Données météo en temps réel pour toutes les villes</p>
+                </div>
+                
+                <div id="weatherLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+                    <p class="mt-4 text-gray-500">Chargement des données météo...</p>
+                </div>
+                
+                <div id="weatherContainer" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Weather cards will be rendered here -->
+                </div>
+            </section>
+
+            <!-- Forecast Section -->
+            <section id="forecast-section" class="section-content hidden">
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Prévisions 8 jours</h3>
+                    <p class="text-sm text-gray-500 mt-1">Prévisions météo pour les 8 prochains jours par ville</p>
+                </div>
+                
+                <div id="forecastLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+                    <p class="mt-4 text-gray-500">Chargement des prévisions...</p>
+                </div>
+                
+                <div id="forecastContainer" class="hidden">
+                    <!-- Forecast will be rendered here -->
+                </div>
+            </section>
+
+            <!-- Alerts Section -->
+            <section id="alerts-section" class="section-content hidden">
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Alertes Météo</h3>
+                    <p class="text-sm text-gray-500 mt-1">Alertes actives pour toutes les villes</p>
+                </div>
+                
+                <div id="alertsLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+                    <p class="mt-4 text-gray-500">Chargement des alertes...</p>
+                </div>
+                
+                <div id="alertsContainer" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Alert cards will be rendered here -->
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section id="history-section" class="section-content hidden">
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Historique Météo</h3>
+                    <p class="text-sm text-gray-500 mt-1">Historique des données météo par ville</p>
+                </div>
+                
+                <div id="historyLoading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+                    <p class="mt-4 text-gray-500">Chargement de l'historique...</p>
+                </div>
+                
+                <div id="historyContainer" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- History cards will be rendered here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add City Modal -->
+    <div id="addCityModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-md w-full mx-4 transform transition-all scale-95 modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Ajouter une Ville</h3>
+                <button onclick="closeAddCityModal()" class="text-gray-400 hover:text-gray-600 transition">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="addCityForm" onsubmit="addCity(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nom de la ville</label>
+                    <input type="text" id="cityName" required placeholder="Ex: Casablanca"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Pays</label>
+                    <input type="text" id="cityCountry" value="Maroc" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeAddCityModal()" 
+                            class="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+                        Annuler
+                    </button>
+                    <button type="submit" 
+                            class="flex-1 px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-lg hover:from-blue-600 hover:to-cyan-600 transition shadow-md">
+                        Ajouter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 bg-white rounded-lg shadow-2xl p-4 border-l-4 hidden z-50 transform transition-all translate-x-full">
+        <div class="flex items-center gap-3">
+            <i id="toastIcon" class="fas fa-check-circle text-green-500"></i>
+            <div>
+                <p id="toastMessage" class="font-semibold text-gray-800"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+</body>
+</html>

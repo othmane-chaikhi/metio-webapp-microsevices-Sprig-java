@@ -1,0 +1,33 @@
+@startuml
+left to right direction
+
+node "Serveur" {
+  component "Eureka Server\n:8761" as Eureka
+  component "API Gateway\n:8080" as Gateway
+  component "City Service\n:8082" as City
+  component "Weather Service\n:8081" as Weather
+  component "Alert Service\n:8083" as Alert
+  component "History Service\n:8084" as History
+  database "SQLite\ncitydb.db" as CityDB
+  database "SQLite\nhistorydb.db" as HistoryDB
+  cloud "OpenWeatherMap\nAPI" as ExternalAPI
+}
+
+node "Client" {
+  component "Navigateur Web" as Browser
+}
+
+Browser --> Gateway: HTTP
+Gateway --> Eureka: Découvre services
+Gateway --> City: Route /api/cities
+Gateway --> Weather: Route /api/weather
+Gateway --> Alert: Route /api/alerts
+Gateway --> History: Route /api/history
+
+City --> CityDB: Persiste
+History --> HistoryDB: Persiste
+Weather --> ExternalAPI: Récupère données
+Alert --> Weather: Appelle service
+History --> Weather: Appelle service
+
+@enduml

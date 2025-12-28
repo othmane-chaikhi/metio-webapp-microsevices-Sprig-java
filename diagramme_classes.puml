@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+
+class City {
+  -Long id
+  -String name
+  -String country
+}
+
+class WeatherData {
+  -String city
+  -double temperature
+  -double humidity
+  -String condition
+}
+
+class ForecastData {
+  -LocalDate date
+  -double minTemperature
+  -double maxTemperature
+  -String condition
+}
+
+class WeatherHistory {
+  -Long id
+  -String city
+  -double temperature
+  -double humidity
+  -LocalDateTime recordedAt
+}
+
+class Alert {
+  -String type
+  -String message
+  -String city
+}
+
+City "1" --> "*" WeatherHistory : stocke historique
+City "1" --> "1" WeatherData : a données
+City "1" --> "*" ForecastData : a prévisions
+City "1" --> "*" Alert : génère alertes
+
+@enduml
